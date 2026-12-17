@@ -1,0 +1,23 @@
+# Tajne i lokalna konfiguracija
+.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+
+# Node / React
+frontend/node_modules/
+frontend/dist/
+
+# Uploadi i lokalni fajlovi
+backend/uploads/
+*.pdf
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
