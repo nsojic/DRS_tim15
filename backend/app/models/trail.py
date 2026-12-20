@@ -27,6 +27,7 @@ class Trail(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
     author = db.relationship("User", foreign_keys=[author_id])
     ratings = db.relationship("TrailRating", cascade="all, delete-orphan", backref="trail")
+    comments = db.relationship("TrailComment", cascade="all, delete-orphan", backref="trail")
 
     def to_dict(self, detail=False):
         values = {key: getattr(self, key) for key in (
@@ -39,6 +40,8 @@ class Trail(db.Model):
         values["author_name"] = f"{self.author.first_name} {self.author.last_name}" if self.author else None
         values["average_rating"] = round(sum(r.value for r in self.ratings) / len(self.ratings), 2) if self.ratings else None
         values["rating_count"] = len(self.ratings)
+        if detail:
+            values["comments"] = [c.to_dict() for c in sorted(self.comments, key=lambda c: c.id, reverse=True)]
         return values
 
 
@@ -51,3 +54,20 @@ class TrailRating(db.Model):
     value = db.Column(db.Integer, nullable=False)
 
 
+class TrailComment(db.Model):
+    __tablename__ = "trail_comments"
+    id = db.Column(db.Integer, primary_key=True)
+    trail_id = db.Column(db.Integer, db.ForeignKey("trails.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    title = db.Column(db.String(200), nullable=False)
+    text = db.Column(db.Text, nullable=False)
+    image = db.Column(db.String(500), nullable=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+    user = db.relationship("User", foreign_keys=[user_id])
+
+    def to_dict(self):
+        return {
+            "id": self.id, "title": self.title, "text": self.text, "image": self.image,
+            "user_name": f"{self.user.first_name} {self.user.last_name}" if self.user else None,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }

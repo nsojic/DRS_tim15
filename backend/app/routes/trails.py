@@ -9,7 +9,7 @@ from werkzeug.utils import secure_filename
 from sqlalchemy import inspect, text
 
 from app.extensions import db
-from app.models.trail import Trail, TrailRating
+from app.models.trail import Trail, TrailComment, TrailRating
 from app.models.user import User
 from app.utils.auth_decorators import get_current_user, roles_required
 
@@ -148,6 +148,34 @@ def rate_trail(trail_id):
     return jsonify({"trail": trail.to_dict(detail=True)})
 
 
+@trails_bp.post("/trails/<int:trail_id>/comments")
+@jwt_required()
+def comment_trail(trail_id):
+    trail = db.get_or_404(Trail, trail_id)
+    data = payload()
+    title, body = data.get("title"), data.get("text")
+    if not isinstance(title, str) or not title.strip() or len(title.strip()) > 200:
+        return jsonify({"error": "Naslov je obavezan i ima najviše 200 znakova."}), 400
+    if not isinstance(body, str) or not body.strip() or len(body.strip()) > 30000:
+        return jsonify({"error": "Tekst komentara je obavezan."}), 400
+    try:
+        image = save_image()
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    user = get_current_user()
+    comment = TrailComment(trail_id=trail.id, user_id=user.id, title=title.strip(), text=body.strip(), image=image)
+    db.session.add(comment)
+    db.session.commit()
+    enqueue = current_app.extensions.get("enqueue_email")
+    if enqueue:
+        try:
+            enqueue(to=trail.author.email, subject=f"Novi komentar: {trail.name}",
+                    body=f"{user.first_name} {user.last_name} je komentarisao stazu {trail.name}.\n{title}\n{body}")
+        except Exception:
+            current_app.logger.exception("Slanje obaveštenja nije zakazano.")
+    else:
+        current_app.logger.warning("Email proces nije povezan.")
+    return jsonify({"comment": comment.to_dict()}), 201
 
 
 
