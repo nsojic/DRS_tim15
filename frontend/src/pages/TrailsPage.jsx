@@ -41,8 +41,8 @@ export default function TrailsPage() {
         {t.image && <img src={imageUrl(t.image)} alt={t.name} />}
         <h2><Link to={`/trails/${t.id}`}>{t.name}</Link></h2>
         <p>{t.massif} · {t.difficulty} · {t.length_km} km</p>
-        <p>Vrh {t.summit_elevation_m} m</p>
-        {t.author_name}
+        <p>Vrh {t.summit_elevation_m} m · Ocena {t.average_rating ?? "—"}</p>
+        <Link to={`/authors/${t.author_id}`}>{t.author_name}</Link>
       </article>)}</div>}
   </div>;
 }

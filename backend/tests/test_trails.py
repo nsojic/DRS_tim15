@@ -1,5 +1,9 @@
 import pytest
+from unittest.mock import Mock
+from flask import Flask
+from redis.exceptions import RedisError
 from app.routes.trails import validated_trail
+from app.services.trail_cache import cached_list, invalidate_trail_lists, POPULAR_KEY, AUTHORS_KEY
 
 
 @pytest.fixture
@@ -36,3 +40,32 @@ def test_form_tags(valid_trail):
     valid_trail["tags"] = '["Izvor vode"]'
     assert validated_trail(valid_trail)["tags"] == ["Izvor vode"]
 
+
+def test_cache_hit():
+    app = Flask(__name__)
+    redis = Mock()
+    redis.get.return_value = '[{"id": 1}]'
+    app.extensions["redis"] = redis
+    build = Mock()
+    with app.app_context():
+        assert cached_list(POPULAR_KEY, build) == [{"id": 1}]
+    build.assert_not_called()
+
+
+def test_cache_unavailable_still_builds():
+    app = Flask(__name__)
+    redis = Mock()
+    redis.get.side_effect = RedisError()
+    redis.setex.side_effect = RedisError()
+    app.extensions["redis"] = redis
+    with app.app_context():
+        assert cached_list(POPULAR_KEY, lambda: [1]) == [1]
+
+
+def test_invalidation():
+    app = Flask(__name__)
+    redis = Mock()
+    app.extensions["redis"] = redis
+    with app.app_context():
+        invalidate_trail_lists()
+    redis.delete.assert_called_once_with(POPULAR_KEY, AUTHORS_KEY)
