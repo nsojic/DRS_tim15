@@ -1,0 +1,12 @@
+.trail-heading, .trail-grid, .trail-facts { display: grid; gap: 16px; }
+.trail-heading { grid-template-columns: 1fr auto; align-items: center; }
+.trail-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 20px; }
+.trail-card { border: 1px solid #dce5de; border-radius: 10px; padding: 16px; }
+.trail-card img, .trail-cover { width: 100%; max-height: 320px; object-fit: cover; border-radius: 8px; }
+.trail-button { display: inline-block; background: #2d6a4f; color: white; padding: 10px 16px; border-radius: 6px; text-decoration: none; }
+.trail-facts { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.trail-facts dt { font-weight: 600; }
+.trail-facts dd { margin: 4px 0; }
+.trail-text { white-space: pre-wrap; }
+.trail-check { flex-direction: row; align-items: center; margin: 6px 0; }
+textarea { padding: 10px; border: 1px solid #cbd2d9; border-radius: 6px; min-height: 90px; font: inherit; }
