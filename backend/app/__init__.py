@@ -68,6 +68,10 @@ def create_app(config_override=None):
     
     # WebSocket događaji: uvoz registruje @socketio.on("connect") handler
     from app import sockets  
+    
+    # Imejl: rute zakazuju imejl preko ove funkcije, a šalje ga zaseban proces worker/email_worker.py
+    from app.services.email_queue import enqueue_email
+    app.extensions["enqueue_email"] = enqueue_email
 
     # Serviranje uploadovanih slika (profilne slike korisnika)
     @app.route("/uploads/<path:filename>", methods=["GET"])
