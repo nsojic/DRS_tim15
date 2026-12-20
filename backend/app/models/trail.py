@@ -26,6 +26,7 @@ class Trail(db.Model):
     tags = db.Column(db.JSON, nullable=False, default=list)
     created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
     author = db.relationship("User", foreign_keys=[author_id])
+    ratings = db.relationship("TrailRating", cascade="all, delete-orphan", backref="trail")
 
     def to_dict(self, detail=False):
         values = {key: getattr(self, key) for key in (
@@ -36,8 +37,17 @@ class Trail(db.Model):
         )}
         values["created_at"] = self.created_at.isoformat() if self.created_at else None
         values["author_name"] = f"{self.author.first_name} {self.author.last_name}" if self.author else None
+        values["average_rating"] = round(sum(r.value for r in self.ratings) / len(self.ratings), 2) if self.ratings else None
+        values["rating_count"] = len(self.ratings)
         return values
 
 
+class TrailRating(db.Model):
+    __tablename__ = "trail_ratings"
+    __table_args__ = (db.UniqueConstraint("trail_id", "user_id"),)
+    id = db.Column(db.Integer, primary_key=True)
+    trail_id = db.Column(db.Integer, db.ForeignKey("trails.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    value = db.Column(db.Integer, nullable=False)
 
 

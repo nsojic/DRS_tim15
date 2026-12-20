@@ -9,7 +9,7 @@ from werkzeug.utils import secure_filename
 from sqlalchemy import inspect, text
 
 from app.extensions import db
-from app.models.trail import Trail
+from app.models.trail import Trail, TrailRating
 from app.models.user import User
 from app.utils.auth_decorators import get_current_user, roles_required
 
@@ -130,6 +130,22 @@ def change_trail(trail_id):
     return jsonify({"trail": trail.to_dict(detail=True)})
 
 
+@trails_bp.post("/trails/<int:trail_id>/rating")
+@jwt_required()
+def rate_trail(trail_id):
+    trail = db.get_or_404(Trail, trail_id)
+    value = payload().get("value")
+    if type(value) is not int or not 1 <= value <= 5:
+        return jsonify({"error": "Ocena mora biti ceo broj od 1 do 5."}), 400
+    user = get_current_user()
+    rating = TrailRating.query.filter_by(trail_id=trail.id, user_id=user.id).first()
+    if rating:
+        rating.value = value
+    else:
+        db.session.add(TrailRating(trail_id=trail.id, user_id=user.id, value=value))
+    db.session.commit()
+    db.session.expire(trail, ["ratings"])
+    return jsonify({"trail": trail.to_dict(detail=True)})
 
 
 
