@@ -49,16 +49,18 @@ def create_app(config_override=None):
         return jsonify({"error": "Fajl je prevelik (maksimalno 5 MB)."}), 413
 
     # Uvozimo modele da bi SQLAlchemy znao koje tabele treba da napravi
-    from app.models import author_request, user  # noqa: F401
+    from app.models import author_request, user, trail  # noqa: F401
 
     # Registracija Blueprint-ova (Član 1)
     from app.routes.admin import admin_bp
     from app.routes.auth import auth_bp
     from app.routes.users import users_bp
+    from app.routes.trails import trails_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(users_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(trails_bp)
 
     # Serviranje uploadovanih slika (profilne slike korisnika)
     @app.route("/uploads/<path:filename>", methods=["GET"])
