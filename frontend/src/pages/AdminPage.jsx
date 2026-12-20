@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { apiFetch } from "../services/api";
+import { createSocket } from "../services/socket";
 
 export default function AdminPage() {
   const { user: currentAdmin } = useAuth();
@@ -29,11 +30,24 @@ export default function AdminPage() {
     }
   }
 
-  useEffect(() => {
+    useEffect(() => {
     loadAdminData();
 
-    // TODO (Clan 3): ovde dodati WebSocket osluškivač za događaj
-    // admin_new_author_request da se novi zahtevi pojave uživo bez osvežavanja.
+    // WebSocket osluškivač — novi zahtevi za ulogu autora se pojavljuju uživo, bez osvežavanja
+    const socket = createSocket();
+
+    socket.on("admin_new_author_request", (newRequest) => {
+      // Dodajemo zahtev na vrh liste (ako ga već nemamo)
+      setRequests((prev) =>
+        prev.some((r) => r.id === newRequest.id) ? prev : [newRequest, ...prev]
+      );
+      setMessage(`Novi zahtev za ulogu autora: ${newRequest.user_name} (${newRequest.user_email})`);
+    });
+
+    // Kad admin napusti stranicu, zatvaramo konekciju
+    return () => {
+      socket.disconnect();
+    };
   }, []);
 
   async function handleDeleteUser(userId, email) {
