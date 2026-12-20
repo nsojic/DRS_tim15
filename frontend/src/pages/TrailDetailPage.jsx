@@ -44,7 +44,7 @@ export default function TrailDetailPage() {
   return <div className="page-card">
     <h1>{trail.name}</h1>
     {trail.image && <img className="trail-cover" src={imageUrl(trail.image)} alt={trail.name} />}
-    <p>Autor: {trail.author_name}</p>
+    <p>Autor: <Link to={`/authors/${trail.author_id}`}>{trail.author_name}</Link></p>
     {user?.id === trail.author_id && <div className="inline-form">
       <Link className="trail-button" to={`/trails/${id}/edit`}>Izmeni</Link>
       <button className="btn-danger" onClick={remove}>Obriši</button>

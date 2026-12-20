@@ -178,7 +178,32 @@ def comment_trail(trail_id):
     return jsonify({"comment": comment.to_dict()}), 201
 
 
+def author_profile(user):
+    trails = Trail.query.filter_by(author_id=user.id).order_by(Trail.id.desc()).all()
+    ratings = [rating.value for trail in trails for rating in trail.ratings]
+    highest = None
+    # Ugovor sa dnevnikom: tabela trail_logs sa user_id i trail_id.
+    inspector = inspect(db.engine)
+    if inspector.has_table("trail_logs"):
+        columns = {column["name"] for column in inspector.get_columns("trail_logs")}
+        if {"user_id", "trail_id"} <= columns:
+            highest = db.session.execute(text(
+                "SELECT MAX(t.summit_elevation_m) FROM trails t "
+                "JOIN trail_logs l ON l.trail_id = t.id WHERE l.user_id = :uid"
+            ), {"uid": user.id}).scalar()
+    return {
+        "id": user.id, "name": f"{user.first_name} {user.last_name}",
+        "profile_image": user.profile_image, "joined_at": user.created_at.isoformat(),
+        "trail_count": len(trails), "average_rating": round(sum(ratings) / len(ratings), 2) if ratings else None,
+        "highest_summit_m": highest, "trails": [t.to_dict() for t in trails],
+    }
 
 
+@trails_bp.get("/authors/<int:user_id>")
+def get_author(user_id):
+    user = db.get_or_404(User, user_id)
+    if user.role != "autor":
+        return jsonify({"error": "Autor nije pronađen."}), 404
+    return jsonify({"author": author_profile(user)})
 
 

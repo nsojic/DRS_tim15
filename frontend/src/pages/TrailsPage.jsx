@@ -42,7 +42,7 @@ export default function TrailsPage() {
         <h2><Link to={`/trails/${t.id}`}>{t.name}</Link></h2>
         <p>{t.massif} · {t.difficulty} · {t.length_km} km</p>
         <p>Vrh {t.summit_elevation_m} m · Ocena {t.average_rating ?? "—"}</p>
-        {t.author_name}
+        <Link to={`/authors/${t.author_id}`}>{t.author_name}</Link>
       </article>)}</div>}
   </div>;
 }

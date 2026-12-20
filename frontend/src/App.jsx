@@ -8,6 +8,7 @@ import RegisterPage from "./pages/RegisterPage";
 import TrailsPage from "./pages/TrailsPage";
 import TrailFormPage from "./pages/TrailFormPage";
 import TrailDetailPage from "./pages/TrailDetailPage";
+import AuthorPage from "./pages/AuthorPage";
 
 function Navbar() {
   const { user, logout } = useAuth();
@@ -57,6 +58,7 @@ export default function App() {
             <Route path="/trails/new" element={<ProtectedRoute allowedRoles={["autor"]}><TrailFormPage /></ProtectedRoute>} />
             <Route path="/trails/:id/edit" element={<ProtectedRoute allowedRoles={["autor"]}><TrailFormPage /></ProtectedRoute>} />
             <Route path="/trails/:id" element={<TrailDetailPage />} />
+            <Route path="/authors/:id" element={<AuthorPage />} />
             <Route path="/" element={<HomeRedirect />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
