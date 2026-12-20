@@ -73,6 +73,11 @@ def create_app(config_override=None):
     from app.services.email_queue import enqueue_email
     app.extensions["enqueue_email"] = enqueue_email
 
+    
+    # Omiljene staze; uvoz rute uvozi i model Favorite, pa db.create_all() pravi tabelu favorites
+    from app.routes.favorites import favorites_bp
+    app.register_blueprint(favorites_bp)
+
     # Serviranje uploadovanih slika (profilne slike korisnika)
     @app.route("/uploads/<path:filename>", methods=["GET"])
     def uploaded_file(filename):
