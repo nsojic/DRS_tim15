@@ -9,6 +9,7 @@ import TrailsPage from "./pages/TrailsPage";
 import TrailFormPage from "./pages/TrailFormPage";
 import TrailDetailPage from "./pages/TrailDetailPage";
 import AuthorPage from "./pages/AuthorPage";
+import FavoritesPage from "./pages/FavoritesPage";
 
 function Navbar() {
   const { user, logout } = useAuth();
@@ -29,6 +30,7 @@ function Navbar() {
         ) : (
           <>
             <Link to="/profile">Moj profil ({user.role})</Link>
+                        <Link to="/favorites">Omiljene</Link>
             {user.role === "admin" && <Link to="/admin">Admin panel</Link>}
             <button type="button" className="btn-link" onClick={logout}>
               Odjava
@@ -59,6 +61,7 @@ export default function App() {
             <Route path="/trails/:id/edit" element={<ProtectedRoute allowedRoles={["autor"]}><TrailFormPage /></ProtectedRoute>} />
             <Route path="/trails/:id" element={<TrailDetailPage />} />
             <Route path="/authors/:id" element={<AuthorPage />} />
+                        <Route path="/favorites" element={<ProtectedRoute><FavoritesPage /></ProtectedRoute>} />
             <Route path="/" element={<HomeRedirect />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
