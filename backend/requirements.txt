@@ -7,3 +7,4 @@ cryptography==43.0.1
 redis==5.0.8
 python-dotenv==1.0.1
 pytest==8.3.3
+Flask-SocketIO==5.7.3

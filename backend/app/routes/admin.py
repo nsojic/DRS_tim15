@@ -3,6 +3,7 @@ from flask import Blueprint, jsonify, request
 from app.extensions import db
 from app.models.author_request import AuthorRequest
 from app.models.user import User
+from app.services.email_queue import notify_author_request_decision
 from app.utils.auth_decorators import get_current_user, roles_required
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
@@ -64,8 +65,8 @@ def approve_author_request(request_id):
 
     db.session.commit()
 
-    # TODO (Clan 3): ovde pozvati zaseban email proces da obavesti korisnika
-    # da mu je zahtev za ulogu autora odobren.
+    # imejl korisniku o odluci (šalje ga zaseban email proces, HTTP zahtev ne čeka)
+    notify_author_request_decision(author_request)
 
     return jsonify({
         "message": "Zahtev je odobren.",
@@ -94,8 +95,8 @@ def reject_author_request(request_id):
 
     db.session.commit()
 
-    # TODO (Clan 3): ovde pozvati zaseban email proces da pošalje korisniku
-    # obaveštenje o odbijanju zajedno sa razlogom (`reason`).
+    # imejl korisniku o odluci (šalje ga zaseban email proces, HTTP zahtev ne čeka)
+    notify_author_request_decision(author_request)
 
     return jsonify({
         "message": "Zahtev je odbijen.",

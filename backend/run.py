@@ -1,5 +1,5 @@
 from app import create_app
-from app.extensions import db
+from app.extensions import db, socketio
 
 app = create_app()
 
@@ -8,5 +8,5 @@ with app.app_context():
     db.create_all()
 
 if __name__ == "__main__":
-    # host="0.0.0.0" omogućava pristup i sa drugih računara u mreži i iz Docker-a
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    # socketio.run umesto app.run: pokreće isti Flask server, ali sa podrškom za WebSocket.
+    socketio.run(app, host="0.0.0.0", port=5000, debug=True, allow_unsafe_werkzeug=True)

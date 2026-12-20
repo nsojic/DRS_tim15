@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { apiFetch } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { imageUrl } from "./TrailsPage";
+import FavoriteButton from "../components/FavoriteButton";
 import "./trails.css";
 
 export default function TrailDetailPage() {
@@ -45,6 +46,7 @@ export default function TrailDetailPage() {
     <h1>{trail.name}</h1>
     {trail.image && <img className="trail-cover" src={imageUrl(trail.image)} alt={trail.name} />}
     <p>Autor: <Link to={`/authors/${trail.author_id}`}>{trail.author_name}</Link></p>
+    <FavoriteButton trailId={trail.id} />
     {user?.id === trail.author_id && <div className="inline-form">
       <Link className="trail-button" to={`/trails/${id}/edit`}>Izmeni</Link>
       <button className="btn-danger" onClick={remove}>Obriši</button>

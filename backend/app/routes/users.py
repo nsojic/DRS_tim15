@@ -16,6 +16,7 @@ from werkzeug.utils import secure_filename
 from app.extensions import db
 from app.models.author_request import AuthorRequest
 from app.models.user import User
+from app.sockets import notify_admins_new_author_request
 from app.utils.auth_decorators import get_current_user
 
 users_bp = Blueprint("users", __name__, url_prefix="/api/users")
@@ -145,8 +146,8 @@ def create_author_request():
     db.session.add(author_request)
     db.session.commit()
 
-    # TODO (Clan 3): ovde emitovati WebSocket događaj ka administratoru
-    # da se novi zahtev odmah pojavi u realnom vremenu.
+    # Novi zahtev se odmah pojavljuje svim povezanim administratorima (WebSocket)
+    notify_admins_new_author_request(author_request.to_dict())
 
     return jsonify({
         "message": "Zahtev za ulogu autora je uspešno poslat.",
