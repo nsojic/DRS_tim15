@@ -11,6 +11,9 @@ from sqlalchemy import inspect, text
 from app.extensions import db
 from app.models.trail import Trail, TrailComment, TrailRating
 from app.models.user import User
+from app.services.trail_cache import (
+    AUTHORS_KEY, POPULAR_KEY, cached_list, invalidate_forecast, invalidate_trail_lists,
+)
 from app.utils.auth_decorators import get_current_user, roles_required
 
 trails_bp = Blueprint("trails", __name__, url_prefix="/api")
@@ -84,6 +87,14 @@ def list_trails():
     return jsonify({"trails": [t.to_dict() for t in query.order_by(Trail.id.desc()).all()]})
 
 
+@trails_bp.get("/trails/popular")
+def popular_trails():
+    def build():
+        trails = Trail.query.all()
+        trails.sort(key=lambda t: (sum(r.value for r in t.ratings) / len(t.ratings) if t.ratings else 0,
+                                   len(t.ratings)), reverse=True)
+        return [t.to_dict() for t in trails[:10]]
+    return jsonify({"trails": cached_list(POPULAR_KEY, build)})
 
 
 @trails_bp.get("/trails/<int:trail_id>")
@@ -104,6 +115,7 @@ def create_trail():
     trail = Trail(author_id=user.id, image=image, **values)
     db.session.add(trail)
     db.session.commit()
+    invalidate_trail_lists()
     return jsonify({"trail": trail.to_dict(detail=True)}), 201
 
 
@@ -116,7 +128,9 @@ def change_trail(trail_id):
     if request.method == "DELETE":
         db.session.delete(trail)
         db.session.commit()
+        invalidate_trail_lists()
         return jsonify({"message": "Staza je obrisana."})
+    old_coordinates = (trail.latitude, trail.longitude)
     try:
         values = validated_trail(payload())
         image = save_image()
@@ -127,6 +141,9 @@ def change_trail(trail_id):
     if image:
         trail.image = image
     db.session.commit()
+    invalidate_trail_lists()
+    if old_coordinates != (trail.latitude, trail.longitude):
+        invalidate_forecast(*old_coordinates)
     return jsonify({"trail": trail.to_dict(detail=True)})
 
 
@@ -144,6 +161,7 @@ def rate_trail(trail_id):
     else:
         db.session.add(TrailRating(trail_id=trail.id, user_id=user.id, value=value))
     db.session.commit()
+    invalidate_trail_lists()
     db.session.expire(trail, ["ratings"])
     return jsonify({"trail": trail.to_dict(detail=True)})
 
@@ -207,3 +225,10 @@ def get_author(user_id):
     return jsonify({"author": author_profile(user)})
 
 
+@trails_bp.get("/authors/top")
+def top_authors():
+    def build():
+        authors = [author_profile(u) for u in User.query.filter_by(role="autor").all()]
+        authors.sort(key=lambda a: (a["average_rating"] or 0, a["trail_count"]), reverse=True)
+        return [{k: v for k, v in a.items() if k != "trails"} for a in authors[:5]]
+    return jsonify({"authors": cached_list(AUTHORS_KEY, build)})
