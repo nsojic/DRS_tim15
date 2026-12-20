@@ -21,7 +21,7 @@ def create_app(config_override=None):
     # Povezivanje ekstenzija sa Flask aplikacijom
     db.init_app(app)
     jwt.init_app(app)
-    
+
     # WebSocket: dozvoljava konekciju samo sa URL-a React klijenta
     socketio.init_app(app, cors_allowed_origins=app.config["CLIENT_ORIGIN"])
 
@@ -64,6 +64,10 @@ def create_app(config_override=None):
     app.register_blueprint(users_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(trails_bp)
+
+    
+    # WebSocket događaji: uvoz registruje @socketio.on("connect") handler
+    from app import sockets  
 
     # Serviranje uploadovanih slika (profilne slike korisnika)
     @app.route("/uploads/<path:filename>", methods=["GET"])
