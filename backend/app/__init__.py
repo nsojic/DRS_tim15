@@ -3,7 +3,7 @@
 from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 from app.config import Config
-from app.extensions import db, init_redis, jwt
+from app.extensions import db, init_redis, jwt, socketio
 from app.services.redis_auth import is_token_blacklisted
 
 
@@ -21,6 +21,9 @@ def create_app(config_override=None):
     # Povezivanje ekstenzija sa Flask aplikacijom
     db.init_app(app)
     jwt.init_app(app)
+    
+    # WebSocket: dozvoljava konekciju samo sa URL-a React klijenta
+    socketio.init_app(app, cors_allowed_origins=app.config["CLIENT_ORIGIN"])
 
     # Ako testovi nisu već ubacili lažni Redis, povezujemo se na pravi Redis iz .env
     if not app.config.get("SKIP_REDIS_INIT"):

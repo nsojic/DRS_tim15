@@ -2,6 +2,7 @@
 
 import redis
 from flask_jwt_extended import JWTManager
+from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
 
 # Objekat za rad sa MySQL bazom preko SQLAlchemy ORM-a.
@@ -10,6 +11,9 @@ db = SQLAlchemy()
 
 # Objekat za JWT tokene (pravljenje tokena, provera potpisa, crna lista pri odjavi).
 jwt = JWTManager()
+
+# WebSocket server
+socketio = SocketIO()
 
 # Globalna promenljiva za Redis konekciju (postavlja se kad se aplikacija pokrene).
 redis_client = None
